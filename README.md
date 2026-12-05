@@ -13,7 +13,7 @@ The site is a static documentation site built with [Astro](https://astro.build) 
 It is intentionally **content‑driven**: you add and edit Markdown/MDX and the navigation builds itself.
 
 - All content lives under `src/content/docs/` as `.md` / `.mdx` files.
-- The **sidebar is generated from the folder tree** (`tools/get-sidebar.js`), not hand‑maintained in config. Folder labels come from a `__section.md` heading, and ordering comes from `sidebar.order` in article frontmatter / `frontmatter.json` in folders. The three top‑level entries (Introduction, EasyQuery Web Service API, Changelog) are listed manually in `astro.config.mjs`.
+- The **sidebar is generated from the folder tree** (`tools/get-sidebar.js`), not hand‑maintained in config. Folder labels come from a `__section.md` heading, and ordering comes from `sidebar.order` in article frontmatter / `frontmatter.json` in folders. A few entries are listed by hand in `astro.config.mjs`: Introduction, EasyQuery Web Service API, Changelog, and the API reference link.
 - During the build, **section landing pages (`index.md`) are generated** from each `__section.md` (`tools/add-indexes.js`), including auto‑built "In this section" and "Subsections" link lists. Do not hand‑edit a generated `index.md` — edit the `__section.md` or the underlying articles instead.
 - A small rehype plugin (`plugins/rehype-links.js`) rewrites internal links to the deployment base path, so links are authored root‑relative (e.g. `/introduction`).
 
@@ -51,9 +51,22 @@ The API reference at `/easyquery/javascript/docs/api/` is **generated at build t
 | `npm run apiref:build` | Build only the API reference into `public/api/` (the typedoc log goes to `typedoc.log`) |
 | `npm run test:apiref` | Run the scripts' unit tests |
 
-Updating the reference after a release is a change of the versions in `apiref.json`: `apiref:check -- --write`, `npm run build` and look at the result, then a pull request with that one file. A family is updated only when all its packages have the new version (otherwise "not ready"); a major version change stops the check.
+Updating the reference after a release is a change of the versions in `apiref.json`: `apiref:check -- --write`, `npm run build` and look at the result, then a pull request with that one file. A family is updated only when all its packages have the new version (otherwise "not ready"); a version older than the recorded one is never taken (a stale registry answer); a major version change stops the check.
 
-`src/content/docs/api-reference-7x/` is the earlier, committed Markdown reference. It is still built so that its URLs keep working, but it is no longer in the sidebar; it goes when the docs move to docs.korzh.com.
+What is documented: EasyQuery.JS `@easyquery/core`, `ui`, `enterprise`, `locales`, `odata`, and EasyData `@easydata/core`, `ui`. `@easydata/*` is installed explicitly, because `@easyquery/core` does not declare it as a dependency.
+
+How the reference is laid out:
+
+- typedoc's usual folders under `api/`: `modules/_easyquery_core.html`, `classes/_easyquery_core.EqContext.html` with member anchors such as `#loadmodel`, and `interfaces/`, `types/`, `functions/`, `variables/`, `enums/`. Members added by module augmentation (`@easyquery/odata`'s `useOData` on `EqContext`) appear on the augmented type. The typedoc navbar links back to the docs.
+- typedoc counts everything under `node_modules` as external and hides it by default; the generator sets `externalPattern: []`, since all documented code is there.
+- The docs sidebar's "API reference" entry links to `/api/index.html` (Starlight prepends the base). It names `index.html` because typedoc pages load their assets by relative links, and with `trailingSlash: "never"` a link to `api/` would lose the slash.
+- On Netlify, Pretty URLs answer `api/classes/_easyquery_core.EqContext.html` with a 301 to `api/classes/_easyquery_core.eqcontext` (lower case, no extension); the pages then load normally.
+- The API pages are not in the site's own search (Pagefind indexes only Starlight pages); typedoc has its own search box.
+
+Older references in the content folder:
+
+- `src/content/docs/api-reference-7x/` is the earlier, committed Markdown reference. It is still built, so its URLs keep working, but it is no longer in the sidebar. It goes when the docs move to docs.korzh.com, where its URLs redirect to the generated pages.
+- `api-reference-old/` holds the frozen references of versions 4.x to 6.x and stays in the sidebar.
 
 ## Dependencies
 
@@ -65,6 +78,8 @@ This is a self‑contained Astro project — there are **no git submodules and n
 - Code‑block rendering: `@expressive-code/plugin-line-numbers` (configured in `ec.config.mjs`).
 - Build/content tooling: `gray-matter`, `glob`, `fs-extra`, `unist-util-visit`, `sharp`, `@olton/spider` (link crawler), `@olton/terminal`.
 
+The API packages themselves are installed from npm at build time, into a temporary folder (not this project's `node_modules`).
+
 The repository it depends on at runtime is, in effect, the **korzh.com site**, which embeds this documentation via a Netlify rewrite (see below).
 
 ## Contributing & branching
@@ -74,18 +89,22 @@ The repository it depends on at runtime is, in effect, the **korzh.com site**, w
 
 ## Deployment
 
-Deployment is handled by **Netlify** and triggered automatically on branch changes:
+Deployment is handled by **Netlify** and triggered automatically on branch changes, through two Netlify sites:
 
-- **`main`** — production documentation.
-- **`dev`** — staging/preview of in‑progress docs.
+- **`main`** — production documentation, site `easyqueryjs-docs-astro`.
+- **`dev`** — staging of in‑progress docs, site `easyqueryjs-docs-dev`, which also builds a **deploy preview for every pull request** (`deploy-preview-<n>--easyqueryjs-docs-dev.netlify.app`).
 
-Both branches build with `npm run build` and publish `./dist/easyquery/javascript/docs`.
+Both build with `npm run build` and publish `./dist/easyquery/javascript/docs`. A doc change reaches the web only once it is merged into `main`.
+
+Astro caches rendered Markdown in `node_modules/.astro`, and Netlify keeps that cache between builds. After a change to a file under `plugins/`, deploy with **Deploys → Trigger deploy → Clear cache and deploy site**, or the old output is republished.
 
 ### Integration into korzh.com
 
 The deployed Netlify site is surfaced on the main korzh.com domain through a **Netlify rewrite (proxy) rule with a `200!` status**. Rather than redirecting the visitor, korzh.com proxies requests for `/easyquery/javascript/docs/*` to this site, so the documentation appears seamlessly under `https://korzh.com/easyquery/javascript/docs` while remaining a separate repository and deploy.
 
 This is why the project is built under the `easyquery/javascript/docs` base path — the paths must line up with the rewrite rule on korzh.com.
+
+The docs are to move to **docs.korzh.com/easyquery-js/**, with permanent redirects from the old URLs. Until that happens, the setup above is the one in use.
 
 ## Redirects
 
