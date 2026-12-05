@@ -1,0 +1,24 @@
+{
+  "base": "/easyquery/javascript/docs",
+  "families": {
+    "EasyQuery": {
+      "anchor": "@easyquery/core",
+      "version": "7.5.1",
+      "packages": [
+        "@easyquery/core",
+        "@easyquery/ui",
+        "@easyquery/enterprise",
+        "@easyquery/locales",
+        "@easyquery/odata"
+      ]
+    },
+    "EasyData": {
+      "anchor": "@easydata/core",
+      "version": "1.7.0",
+      "packages": [
+        "@easydata/core",
+        "@easydata/ui"
+      ]
+    }
+  }
+}
