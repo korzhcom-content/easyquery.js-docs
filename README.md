@@ -2,7 +2,7 @@
 
 [![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
 
-The official documentation site for **EasyQuery.JS** — a platform-independent JavaScript/TypeScript solution for embedding ad‑hoc reporting and advanced search (query/filter building) into web applications. This repository holds the documentation content (introduction, tutorials, the EasyQuery Web Service API, changelog, and the API reference for current and older versions) together with the Astro project that builds it into a static site.
+The official documentation site for **EasyQuery.JS** — a platform-independent JavaScript/TypeScript solution for embedding ad‑hoc reporting and advanced search (query/filter building) into web applications. This repository holds the documentation content (introduction, tutorials, the EasyQuery Web Service API, changelog, and the API reference of older versions; the current one is generated at build time) together with the Astro project that builds it into a static site.
 
 The published site is served as part of **[korzh.com](https://korzh.com)** at **https://korzh.com/easyquery/javascript/docs**.
 
@@ -28,18 +28,40 @@ Requires Node.js 22+ and npm. All commands run from the repository root:
 | `npm install` | Install dependencies |
 | `npm run dev` | Start the dev server at `localhost:4321` (pages live under `/easyquery/javascript/docs`) |
 | `npm run start` | Same as `dev`, but opens the browser automatically |
-| `npm run build` | Generate section indexes, then build the production site to `./dist/easyquery/javascript/docs` |
+| `npm run build` | Build the API reference (see below), generate section indexes, then build the production site to `./dist/easyquery/javascript/docs` |
 | `npm run preview` | Preview the production build locally |
 | `npm run check` | Crawl the **running** dev server for broken links (start `npm run dev` first) |
 
-`npm run build` is **not** plain `astro build` — it first runs `tools/add-indexes.js` to (re)generate the section `index.md` pages.
+`npm run build` is **not** plain `astro build` — it first builds the API reference and runs `tools/add-indexes.js` to (re)generate the section `index.md` pages. `npm run dev` does neither: run `npm run apiref:build` once to see the API reference in the dev server.
+
+To validate internal links at build time, set `CHECK_LINKS` to enable the links validator (PowerShell):
+
+```powershell
+$env:CHECK_LINKS=1; npm run build
+```
+
+## API reference
+
+The API reference at `/easyquery/javascript/docs/api/` is **generated at build time** — nothing of it is committed, and there is nothing to edit by hand. `npm run build` first runs `tools/apiref/build-api.mjs`, which installs the npm packages of EasyQuery.JS and EasyData at the versions recorded in `tools/apiref/apiref.json` into a temporary folder, runs typedoc (pinned in `devDependencies`) over one wrapper entry per package, so each module is named after its package, and writes the HTML to `public/api/` (git-ignored), which Astro copies into the site. `tools/apiref/typedoc.css` gives it the docs site's colours. If the install, typedoc or the output check fails, the build fails and Netlify keeps the previous deploy. The API step takes about 20 seconds.
+
+| Command | Action |
+| :-- | :-- |
+| `npm run apiref:check` | Report, per family, whether npm has a newer stable release |
+| `npm run apiref:check -- --write` | Same, and record the new versions in `apiref.json` |
+| `npm run apiref:build` | Build only the API reference into `public/api/` (the typedoc log goes to `typedoc.log`) |
+| `npm run test:apiref` | Run the scripts' unit tests |
+
+Updating the reference after a release is a change of the versions in `apiref.json`: `apiref:check -- --write`, `npm run build` and look at the result, then a pull request with that one file. A family is updated only when all its packages have the new version (otherwise "not ready"); a major version change stops the check.
+
+`src/content/docs/api-reference-7x/` is the earlier, committed Markdown reference. It is still built so that its URLs keep working, but it is no longer in the sidebar; it goes when the docs move to docs.korzh.com.
 
 ## Dependencies
 
 This is a self‑contained Astro project — there are **no git submodules and no sibling repositories required** to build it. All dependencies are npm packages declared in `package.json`, most notably:
 
 - `astro` + `@astrojs/starlight` — site framework and docs theme.
-- Starlight theme/plugins wired in `astro.config.mjs`: `starlight-theme-rapide`, `starlight-image-zoom`. (`starlight-links-validator` and `starlight-showcases` are installed but not currently enabled in config.)
+- Starlight theme/plugins wired in `astro.config.mjs`: `starlight-theme-rapide`, `starlight-image-zoom`, and `starlight-links-validator` when `CHECK_LINKS` is set. (`starlight-showcases` is installed but not enabled.)
+- `typedoc` (dev dependency) — the API reference.
 - Code‑block rendering: `@expressive-code/plugin-line-numbers` (configured in `ec.config.mjs`).
 - Build/content tooling: `gray-matter`, `glob`, `fs-extra`, `unist-util-visit`, `sharp`, `@olton/spider` (link crawler), `@olton/terminal`.
 

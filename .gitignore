@@ -24,3 +24,7 @@ pnpm-debug.log*
 # custom
 index.md
 CLAUDE.md
+
+# generated at build time by tools/apiref/build-api.mjs
+public/api/
+typedoc.log
