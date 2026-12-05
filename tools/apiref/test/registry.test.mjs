@@ -43,6 +43,20 @@ test('a half-published family is left alone and reported, keeping its recorded v
     assert.deepEqual(plan.EasyQuery, { version: '7.4.2', update: false, notReady: '@easyquery/ui has no 7.5.0 yet' })
 })
 
+test('a registry that reports an older latest version than recorded is not an update (no silent downgrade)', async () => {
+    const plan = await resolveFamilies(config, {}, fakeFetch({
+        '@easyquery/core': ['7.4.1'], '@easyquery/ui': ['7.4.1'], '@easydata/core': ['1.6.0'],
+    }))
+    assert.deepEqual(plan.EasyQuery, { version: '7.4.2', update: false })
+})
+
+test('an explicit older version is an intentional regeneration', async () => {
+    const plan = await resolveFamilies(config, { family: 'EasyQuery', version: '7.4.1' }, fakeFetch({
+        '@easyquery/core': ['7.4.1', '7.4.2'], '@easyquery/ui': ['7.4.1', '7.4.2'], '@easydata/core': ['1.6.0'],
+    }))
+    assert.deepEqual(plan.EasyQuery, { version: '7.4.1', update: true })
+})
+
 test('an explicit version that some package lacks is an error', async () => {
     await assert.rejects(resolveFamilies(config, { family: 'EasyQuery', version: '7.5.0' }, fakeFetch({
         '@easyquery/core': ['7.5.0'], '@easyquery/ui': ['7.4.2'], '@easydata/core': ['1.6.0'],
