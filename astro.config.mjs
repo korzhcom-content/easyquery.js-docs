@@ -9,9 +9,9 @@ import getSidebar from "./tools/get-sidebar.js"
 import analyticsHead from "./tools/analytics.js"
 import starlightLinksValidator from 'starlight-links-validator'
 
-const base = 'easyquery/javascript/docs';
-const site = 'https://korzh.com';
-const outDir = './dist/easyquery/javascript/docs';
+const base = 'easyquery-js';
+const site = 'https://docs.korzh.com';
+const outDir = './dist/easyquery-js';
 
 const plugins = [
 	starlightThemeRapide(),

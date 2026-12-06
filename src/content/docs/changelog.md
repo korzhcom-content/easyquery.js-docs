@@ -5,7 +5,7 @@ sidebar:
   order: 100
 ---
 
-> [Use this link for EasyQuery.NET changelog](https://korzh.com/easyquery/docs/release-notes/changelog).
+> [Use this link for EasyQuery.NET changelog](https://docs.korzh.com/easyquery-net/release-notes/changelog).
 
 
 <div id="changelog-start"></div>
@@ -16,7 +16,7 @@ sidebar:
 
 <div class="aist-article-updated"><span>2026-09-28</span></div>
 
-- __[New]__: When there is no license key, the license dialog tells you if a newer EasyQuery.JS release is available. See [The version check without a license key](https://korzh.com/easyquery/javascript/docs/tutorials/version-check) for what is sent and how to turn it off    
+- __[New]__: When there is no license key, the license dialog tells you if a newer EasyQuery.JS release is available. See [The version check without a license key](https://docs.korzh.com/easyquery-js/tutorials/version-check) for what is sent and how to turn it off    
 
 - __[New]__: setAppName and getAppName methods in EqContext class, and the appName option    
 
@@ -801,4 +801,4 @@ Despite of the version number this is an initial release of EasyQuery.JS with th
 
 EasyQuery.JS is a separate product now with two main editions now: Community and Enterprise. Its UI part was totally rewritten and now does not depend on JQuery.
 
-For more information please read the [Release Notes for version 6.0.0](//easyquery/javascript/docs/easyquery/javascript/docs/)
+For more information please read the [Release Notes for version 6.0.0](/easyquery-js)
