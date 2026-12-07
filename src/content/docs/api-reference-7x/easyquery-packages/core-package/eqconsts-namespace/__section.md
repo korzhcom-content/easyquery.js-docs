@@ -1,2 +1,0 @@
-# eqconsts namespace
-
