@@ -1,2 +1,0 @@
-# @easyquery/odata package
-

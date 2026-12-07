@@ -1,2 +1,0 @@
-# browserUtils namespace
-

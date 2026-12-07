@@ -25,7 +25,9 @@ if (process.env.CHECK_LINKS) {
 		errorOnRelativeLinks: true,
 		errorOnInvalidHashes: true,
 		errorOnLocalLinks: true,
-		exclude: [],
+		// The generated API reference (public/api/) is not a content page the validator knows. It sees article
+		// links before rehype-links adds the base, so both forms.
+		exclude: ["/api/**", `/${base}/api/**`],
 		sameSitePolicy: "ignore",
 	}));
 }
@@ -54,9 +56,8 @@ export default defineConfig({
 				// Generated at build time into public/api/ by tools/apiref/build-api.mjs (typedoc). The link names
 				// index.html: typedoc pages use relative asset links, and trailingSlash "never" would drop the slash.
 				{ label: "API reference", link: "/api/index.html" },
-				// api-reference-7x/ (the old Markdown reference) is still built, so its URLs keep working until
-				// the move to docs.korzh.com redirects them, but no longer listed.
-				...getSidebar("./src/content/docs/api-reference-old", true),
+				// The frozen 4.x-6.x references (api-reference-old/) are still built, so direct links to them keep
+				// working, but they are not listed.
 			],
 			customCss: [
 				'./src/styles/index.css',
