@@ -34,9 +34,9 @@ test('the work package.json pins every package, @easydata/* included', () => {
 })
 
 test('typedoc.json: relative posix entries, link back to the docs, css, footer with versions', () => {
-    const o = typedocOptions({ base: '/easyquery/javascript/docs', versions: { EasyQuery: '7.5.1', EasyData: '1.7.0' }, names })
+    const o = typedocOptions({ base: '/easyquery-js', versions: { EasyQuery: '7.5.1', EasyData: '1.7.0' }, names })
     assert.deepEqual(o.entryPoints, ['entries/easyquery-core.ts', 'entries/easyquery-odata.ts', 'entries/easydata-core.ts'])
-    assert.deepEqual(o.navigationLinks, { 'EasyQuery.JS docs': '/easyquery/javascript/docs/' })
+    assert.deepEqual(o.navigationLinks, { 'EasyQuery.JS docs': '/easyquery-js/' })
     assert.equal(o.customCss, 'typedoc.css')
     assert.equal(o.readme, 'index.md')
     assert.deepEqual(o.externalPattern, [], 'the packages live in node_modules; external members would be hidden')
@@ -65,7 +65,7 @@ test('output check: every package needs its module page', () => {
 function fixtureRepo() {
     const repo = tmp()
     fs.mkdirSync(path.join(repo, 'tools', 'apiref'), { recursive: true })
-    fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'apiref.json'), JSON.stringify({ base: '/easyquery/javascript/docs', families }))
+    fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'apiref.json'), JSON.stringify({ base: '/easyquery-js', families }))
     fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'typedoc.css'), '')
     fs.mkdirSync(path.join(repo, 'public', 'api'), { recursive: true })
     fs.writeFileSync(path.join(repo, 'public', 'favicon.ico'), '')

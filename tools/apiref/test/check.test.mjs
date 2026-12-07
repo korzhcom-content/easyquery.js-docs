@@ -15,7 +15,7 @@ function repo() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apiref-check-'))
     fs.mkdirSync(path.join(dir, 'tools', 'apiref'), { recursive: true })
     fs.writeFileSync(path.join(dir, 'tools', 'apiref', 'apiref.json'), JSON.stringify({
-        base: '/easyquery/javascript/docs',
+        base: '/easyquery-js',
         families: {
             EasyQuery: { anchor: '@easyquery/core', version: '7.5.1', packages: ['@easyquery/core', '@easyquery/ui'] },
             EasyData: { anchor: '@easydata/core', version: '1.7.0', packages: ['@easydata/core'] },
@@ -45,7 +45,7 @@ test('--write records only the families with an update', async () => {
     const c = read(dir)
     assert.equal(c.families.EasyData.version, '1.7.1')
     assert.equal(c.families.EasyQuery.version, '7.5.1')
-    assert.equal(c.base, '/easyquery/javascript/docs')
+    assert.equal(c.base, '/easyquery-js')
     assert.equal(lines.at(-1), 'apiref.json: EasyData → 1.7.1')
 })
 

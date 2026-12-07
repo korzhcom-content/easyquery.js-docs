@@ -4,7 +4,7 @@
 
 The official documentation site for **EasyQuery.JS** — a platform-independent JavaScript/TypeScript solution for embedding ad‑hoc reporting and advanced search (query/filter building) into web applications. This repository holds the documentation content (introduction, tutorials, the EasyQuery Web Service API, changelog, and the API reference of older versions; the current one is generated at build time) together with the Astro project that builds it into a static site.
 
-The published site is served as part of **[korzh.com](https://korzh.com)** at **https://korzh.com/easyquery/javascript/docs**.
+The published site is served at **https://docs.korzh.com/easyquery-js/**, through the [docs-hub](https://github.com/korzhcom-content/docs-hub) site (see [Served at docs.korzh.com](#served-at-docskorzhcom)).
 
 ## Approach
 
@@ -17,7 +17,7 @@ It is intentionally **content‑driven**: you add and edit Markdown/MDX and the 
 - During the build, **section landing pages (`index.md`) are generated** from each `__section.md` (`tools/add-indexes.js`), including auto‑built "In this section" and "Subsections" link lists. Do not hand‑edit a generated `index.md` — edit the `__section.md` or the underlying articles instead.
 - A small rehype plugin (`plugins/rehype-links.js`) rewrites internal links to the deployment base path, so links are authored root‑relative (e.g. `/introduction`).
 
-The site is built under the base path `easyquery/javascript/docs` and output to `./dist/easyquery/javascript/docs`. This base path must stay aligned with the korzh.com rewrite rule (see [Deployment](#deployment)).
+The site is built under the base path `easyquery-js` and output to `./dist/easyquery-js`. This base path must stay aligned with the docs-hub proxy rule (see [Served at docs.korzh.com](#served-at-docskorzhcom)).
 
 ## Local development
 
@@ -26,9 +26,9 @@ Requires Node.js 22+ and npm. All commands run from the repository root:
 | Command | Action |
 | :-- | :-- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Start the dev server at `localhost:4321` (pages live under `/easyquery/javascript/docs`) |
+| `npm run dev` | Start the dev server at `localhost:4321` (pages live under `/easyquery-js`) |
 | `npm run start` | Same as `dev`, but opens the browser automatically |
-| `npm run build` | Build the API reference (see below), generate section indexes, then build the production site to `./dist/easyquery/javascript/docs` |
+| `npm run build` | Build the API reference (see below), generate section indexes, then build the production site to `./dist/easyquery-js` |
 | `npm run preview` | Preview the production build locally |
 | `npm run check` | Crawl the **running** dev server for broken links (start `npm run dev` first) |
 
@@ -42,7 +42,7 @@ $env:CHECK_LINKS=1; npm run build
 
 ## API reference
 
-The API reference at `/easyquery/javascript/docs/api/` is **generated at build time** — nothing of it is committed, and there is nothing to edit by hand. `npm run build` first runs `tools/apiref/build-api.mjs`, which installs the npm packages of EasyQuery.JS and EasyData at the versions recorded in `tools/apiref/apiref.json` into a temporary folder, runs typedoc (pinned in `devDependencies`) over one wrapper entry per package, so each module is named after its package, and writes the HTML to `public/api/` (git-ignored), which Astro copies into the site. `tools/apiref/typedoc.css` gives it the docs site's colours. If the install, typedoc or the output check fails, the build fails and Netlify keeps the previous deploy. The API step takes about 20 seconds.
+The API reference at `/easyquery-js/api/` is **generated at build time** — nothing of it is committed, and there is nothing to edit by hand. `npm run build` first runs `tools/apiref/build-api.mjs`, which installs the npm packages of EasyQuery.JS and EasyData at the versions recorded in `tools/apiref/apiref.json` into a temporary folder, runs typedoc (pinned in `devDependencies`) over one wrapper entry per package, so each module is named after its package, and writes the HTML to `public/api/` (git-ignored), which Astro copies into the site. `tools/apiref/typedoc.css` gives it the docs site's colours. If the install, typedoc or the output check fails, the build fails and Netlify keeps the previous deploy. The API step takes about 20 seconds.
 
 | Command | Action |
 | :-- | :-- |
@@ -80,7 +80,7 @@ This is a self‑contained Astro project — there are **no git submodules and n
 
 The API packages themselves are installed from npm at build time, into a temporary folder (not this project's `node_modules`).
 
-The repository it depends on at runtime is, in effect, the **korzh.com site**, which embeds this documentation via a Netlify rewrite (see below).
+The repository it depends on at runtime is, in effect, **docs-hub**, which serves this documentation at docs.korzh.com through a Netlify rewrite (see below).
 
 ## Contributing & branching
 
@@ -94,19 +94,18 @@ Deployment is handled by **Netlify** and triggered automatically on branch chang
 - **`main`** — production documentation, site `easyqueryjs-docs-astro`.
 - **`dev`** — staging of in‑progress docs, site `easyqueryjs-docs-dev`, which also builds a **deploy preview for every pull request** (`deploy-preview-<n>--easyqueryjs-docs-dev.netlify.app`).
 
-Both build with `npm run build` and publish `./dist/easyquery/javascript/docs`. A doc change reaches the web only once it is merged into `main`.
+Both build with `npm run build` and publish `dist` (the site is built into `dist/easyquery-js/`, so its pages live under `/easyquery-js/`). A doc change reaches the web only once it is merged into `main`.
 
 Astro caches rendered Markdown in `node_modules/.astro`, and Netlify keeps that cache between builds. After a change to a file under `plugins/`, deploy with **Deploys → Trigger deploy → Clear cache and deploy site**, or the old output is republished.
 
-### Integration into korzh.com
+### Served at docs.korzh.com
 
-The deployed Netlify site is surfaced on the main korzh.com domain through a **Netlify rewrite (proxy) rule with a `200!` status**. Rather than redirecting the visitor, korzh.com proxies requests for `/easyquery/javascript/docs/*` to this site, so the documentation appears seamlessly under `https://korzh.com/easyquery/javascript/docs` while remaining a separate repository and deploy.
+Readers reach this site at **https://docs.korzh.com/easyquery-js/**. docs.korzh.com is a separate Netlify site, [docs-hub](https://github.com/korzhcom-content/docs-hub): its `_redirects` proxies `/easyquery-js/*` to this site's deploy with a `200!` rewrite, so the pages appear under docs.korzh.com while this stays a separate repository and deploy. That is why the project is built under the `easyquery-js` base path — it must match the hub's rule.
 
-This is why the project is built under the `easyquery/javascript/docs` base path — the paths must line up with the rewrite rule on korzh.com.
-
-The docs are to move to **docs.korzh.com/easyquery-js/**, with permanent redirects from the old URLs. Until that happens, the setup above is the one in use.
+The previous address, `https://korzh.com/easyquery/javascript/docs`, redirects permanently to the same page on docs.korzh.com once the move is live. **Until then**, `main` (production) still serves the previous build under `/easyquery/javascript/docs`, which korzh.com proxies as before, while `dev` and the deploy previews already use `/easyquery-js`.
 
 ## Redirects
 
-- Old/relocated article URLs are mapped in `src/content/docs/_redirects` (Netlify `from␉to` format) — used when articles move between sections or versions.
-- The root `netlify.toml` redirects `/` to `/easyquery/javascript/docs/introduction`.
+- Within this site, the root `netlify.toml`: `/` → `/easyquery-js/introduction` (the documentation entry page). Add an entry there when an article is moved or renamed.
+- The old korzh.com addresses and the old Markdown API reference pages are redirected outside this repository: korzh.com's own `_redirects` (website repo) sends `https://korzh.com/easyquery/javascript/docs/…` to the same page on docs.korzh.com, and docs-hub's `_redirects` holds the API page maps and the redirects for retired URLs.
+- `src/content/docs/_redirects` lists earlier moves but is **not published**: Netlify reads `_redirects` only from the publish root, and this file stays in the content folder (its rules answer 404). Put a working redirect into `netlify.toml` instead.
