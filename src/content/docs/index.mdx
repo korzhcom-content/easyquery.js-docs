@@ -1,39 +1,39 @@
 ---
-title: EasyQuery.JS
-description: EasyQuery.JS is a platform-independent solution that allows you to embed an ad hoc reporting or advanced search functionality to your web application.
+title: EasyQuery.JS documentation
+description: Let your users build their own queries and reports inside your web app — ad-hoc reporting, advanced search and data filtering, in a plain web page or a single-page app.
 template: splash
-hero:
-  tagline: Platform-independent solution that allows you to embed an ad hoc reporting or advanced search functionality to your web application
-  image:
-    file: ../../assets/eq.png
-  actions:
-    - text: Read Docs
-      link: /easyquery-js/introduction
-      icon: open-book
-      variant: primary
-    - text: See it live
-      link: 'https://demo.korzh.com'
-      icon: external
-      variant: secondary
-    - text: Buy License
-      link: 'https://korzh.com/easyquery#licensing'
-      icon: 'seti:shell'
-      variant: secondary
+tableOfContents: false
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import DocsHome from '../../components/DocsHome.astro';
+import changelog from './changelog.md?raw';
 
-<CardGrid>
-    <Card title="PLATFORM-INDEPENDENT" icon="seti:puppet">
-        EasyQuery.JS can be used with any server-side platform. However, it will be easier to do with .NET or NodeJS (soon) than with others
-    </Card>
-    <Card title="SPA SUPPORT" icon="seti:odata">
-        It is suitable for both old-style MVC applications or modern SPA (Angular, Vue, React)
-    </Card>
-    <Card title="WRITTEN IN TYPESCRIPT" icon="seti:svg">
-        EasyQuery.JS is written in TypeScript. So, it gives you even more benefits (like type checking and intelli-sense) even if you are coding with a pure JavaScript
-    </Card>
-    <Card title="USER-FRIENDLY UI" icon="pen">
-        All the complexity of SQL is hidden - just simple to use and easy to learn UI.
-    </Card>
-</CardGrid>
+<DocsHome
+	tagline="Let your users build their own queries and reports inside your web app — ad-hoc reporting, advanced search and data filtering, in a plain web page or a single-page app."
+	start={{ text: 'Get started', href: '/easyquery-js/introduction' }}
+	api={{ text: 'API reference', href: '/easyquery-js/api/index.html' }}
+	productLink={{ text: 'More about EasyQuery.JS', href: 'https://korzh.com/easyquery/spa' }}
+	changelog={changelog}
+	changelogPrefix="eq-js/"
+	versionNote="npm packages"
+	releaseLinks={[
+		{ text: 'Full changelog', href: '/easyquery-js/changelog' },
+		{ text: 'EasyQuery.NET release notes', href: 'https://docs.korzh.com/easyquery-net/release-notes' },
+	]}
+	gettingStartedIntro="The widgets run in the browser; a server turns the user's query into SQL."
+	gettingStarted={[
+		{ text: 'Introduction: how it fits together', href: '/easyquery-js/introduction' },
+		{ text: 'The server side with ASP.NET Core', href: 'https://docs.korzh.com/easyquery-net/getting-started/asp-net-core' },
+		{ text: 'Angular, React, Vue and Stencil samples', href: 'https://docs.korzh.com/easyquery-net/getting-started/from-sample-to-your-own-project#choose-a-sample' },
+		{ text: 'Other backends: the EasyQuery Web Service API', href: '/easyquery-js/easyquery-web-service-api' },
+	]}
+	reading={[
+		{ kind: 'Blog', date: '2026-11-27', text: 'Adding a visual query builder to an existing ASP.NET Core app', href: 'https://korzh.com/blog/adding-visual-query-builder-to-existing-aspnet-core-app/', description: 'Keep your DbContext, sign-in and row-level rules, and let users build their own queries without a way around them.' },
+		{ kind: 'Tutorial', text: 'EasyQuery.JS widgets localization', href: 'https://docs.korzh.com/easyquery-net/tutorials/javascript-widgets-localization', description: 'Translate every text the widgets show into your users\' language.' },
+		{ kind: 'Tutorial', text: 'How to add a token to EasyQuery HTTP requests', href: '/easyquery-js/tutorials/how-to-add-token-to-easyquery-http-requests', description: 'Extra headers or parameters on the widgets\' requests, such as an auth token.' },
+		{ kind: 'Tutorial', text: 'The version check without a license key', href: '/easyquery-js/tutorials/version-check', description: 'What the library sends to korzh.com when there is no key, and how to turn it off.' },
+	]}
+	readingMore={[
+		{ text: 'All tutorials', href: '/easyquery-js/tutorials' },
+	]}
+/>
