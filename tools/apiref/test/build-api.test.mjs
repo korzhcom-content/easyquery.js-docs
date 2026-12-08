@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
-    entryFileName, modulePage, entryFile, tsconfig, workPackageJson, indexPage, typedocOptions, typedocFailed, checkOutput, main,
+    entryFileName, modulePage, entryFile, tsconfig, workPackageJson, indexPage, typedocOptions, typedocFailed, checkOutput, main, LOGOS,
 } from '../build-api.mjs'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'apiref-test-'))
@@ -36,7 +36,12 @@ test('the work package.json pins every package, @easydata/* included', () => {
 test('typedoc.json: relative posix entries, link back to the docs, css, footer with versions', () => {
     const o = typedocOptions({ base: '/easyquery-js', versions: { EasyQuery: '7.5.1', EasyData: '1.7.0' }, names })
     assert.deepEqual(o.entryPoints, ['entries/easyquery-core.ts', 'entries/easyquery-odata.ts', 'entries/easydata-core.ts'])
-    assert.deepEqual(o.navigationLinks, { 'EasyQuery.JS docs': '/easyquery-js/' })
+    assert.deepEqual(Object.keys(o.navigationLinks), ['EasyQuery.JS docs', 'Home', 'Demo'])
+    assert.equal(o.navigationLinks['EasyQuery.JS docs'], '/easyquery-js/')
+    assert.deepEqual(typedocOptions({ base: '/b', versions: {}, names, links: [{ label: 'X', link: 'https://x' }] }).navigationLinks,
+        { 'EasyQuery.JS docs': '/b/', X: 'https://x' })
+    assert.match(o.customFooterHtml, /Copyright by <a href="https:\/\/korzh\.com">Korzh\.com<\/a>/)
+    assert.equal(o.hideGenerator, true)
     assert.equal(o.customCss, 'typedoc.css')
     assert.equal(o.readme, 'index.md')
     assert.deepEqual(o.externalPattern, [], 'the packages live in node_modules; external members would be hidden')
@@ -70,6 +75,8 @@ function fixtureRepo() {
     fs.mkdirSync(path.join(repo, 'public', 'api'), { recursive: true })
     fs.writeFileSync(path.join(repo, 'public', 'favicon.ico'), '')
     fs.writeFileSync(path.join(repo, 'public', 'api', 'stale.html'), 'old')
+    fs.mkdirSync(path.join(repo, 'src', 'assets'), { recursive: true })
+    for (const logo of LOGOS) fs.writeFileSync(path.join(repo, 'src', 'assets', logo), 'png')
     return repo
 }
 
@@ -80,6 +87,7 @@ const fakeTypedoc = (pages, output = '[info] html generated at ./html') => optio
     for (const e of o.entryPoints) assert.ok(fs.existsSync(path.join(work, e)), e)
     for (const f of ['tsconfig.json', 'index.md', 'typedoc.css', 'favicon.ico']) assert.ok(fs.existsSync(path.join(work, f)), f)
     fs.mkdirSync(path.join(work, 'html', 'modules'), { recursive: true })
+    fs.mkdirSync(path.join(work, 'html', 'assets'), { recursive: true })
     for (const n of pages) fs.writeFileSync(path.join(work, 'html', modulePage(n)), '')
     fs.writeFileSync(path.join(work, 'html', 'index.html'), '')
     return { status: 0, output }
@@ -92,7 +100,8 @@ test('main installs the pinned packages, builds public/api and replaces what was
         runTypedoc: fakeTypedoc(names) })
     assert.equal(code, 0)
     assert.equal(installed.dependencies['@easydata/core'], '1.7.0')
-    assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api')).sort(), ['index.html', 'modules'])
+    assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api')).sort(), ['assets', 'index.html', 'modules'])
+    assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api', 'assets')).sort(), [...LOGOS].sort())
     assert.ok(fs.existsSync(path.join(repo, 'typedoc.log')))
 })
 
