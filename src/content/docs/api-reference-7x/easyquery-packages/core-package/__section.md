@@ -1,2 +1,0 @@
-# @easyquery/core package
-

@@ -1,2 +1,0 @@
-# @easydata/core package
-

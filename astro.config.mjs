@@ -7,10 +7,30 @@ import { rehypeLinks } from './plugins/rehype-links';
 import { updateFrontmatter } from './plugins/update-frontmatter';
 import getSidebar from "./tools/get-sidebar.js"
 import analyticsHead from "./tools/analytics.js"
+import starlightLinksValidator from 'starlight-links-validator'
 
-const base = 'easyquery/javascript/docs';
-const site = 'https://korzh.com';
-const outDir = './dist/easyquery/javascript/docs';
+const base = 'easyquery-js';
+const site = 'https://docs.korzh.com';
+const outDir = './dist/easyquery-js';
+
+const plugins = [
+	starlightThemeRapide(),
+	starlightImageZoom(),
+]
+
+if (process.env.CHECK_LINKS) {
+	plugins.push(starlightLinksValidator({
+		errorOnFallbackPages: true,
+		errorOnInconsistentLocale: false,
+		errorOnRelativeLinks: true,
+		errorOnInvalidHashes: true,
+		errorOnLocalLinks: true,
+		// The generated API reference (public/api/) is not a content page the validator knows. It sees article
+		// links before rehype-links adds the base, so both forms.
+		exclude: ["/api/**", `/${base}/api/**`],
+		sameSitePolicy: "ignore",
+	}));
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -33,8 +53,11 @@ export default defineConfig({
 				{ label: "EasyQuery Web Service API", slug: "easyquery-web-service-api" },
 				{ label: "Changelog", slug: "changelog" },
 				...getSidebar("./src/content/docs/tutorials", true),
-				...getSidebar("./src/content/docs/api-reference-7x", true),
-				...getSidebar("./src/content/docs/api-reference-old", true),
+				// Generated at build time into public/api/ by tools/apiref/build-api.mjs (typedoc). The link names
+				// index.html: typedoc pages use relative asset links, and trailingSlash "never" would drop the slash.
+				{ label: "API reference", link: "/api/index.html" },
+				// The frozen 4.x-6.x references (api-reference-old/) are still built, so direct links to them keep
+				// working, but they are not listed.
 			],
 			customCss: [
 				'./src/styles/index.css',
@@ -45,10 +68,7 @@ export default defineConfig({
 				Sidebar: './src/components/Sidebar.astro',
 			},
 			lastUpdated: true,
-			plugins: [
-				starlightThemeRapide(),
-				starlightImageZoom(),
-			],
+			plugins,
 			expressiveCode: {
 				themes: ['dark-plus', 'github-light']
 			},
