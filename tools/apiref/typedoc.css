@@ -1,5 +1,6 @@
-/* Brings the typedoc pages close to the docs site: the Starlight + Rapide colours of src/styles/index.css.
-   Only typedoc's own theme variables are set, so a typedoc update cannot break the layout. */
+/* Brings the typedoc pages close to the docs site: the Starlight + Rapide colours of src/styles/index.css,
+   its fonts, header and footer. Mostly typedoc's own theme variables; the few rules on its toolbar and
+   footer classes are checked by eye after a typedoc update. */
 :root {
     --light-color-background: oklch(98% .002 17);
     --light-color-background-secondary: oklch(95% .004 17);
@@ -18,8 +19,74 @@
     --dark-color-text-aside: oklch(65% .012 17);
     --dark-color-link: #5ca9e4;
     --dark-color-active-menu-item: oklch(29% .005 17);
+
+    /* The docs site's header is 4rem high */
+    --dim-toolbar-contents-height: 4rem;
+    --dim-footer-height: 5rem; /* two lines */
+    --docs-logo: url("korzh-docs-black.png");
+    --docs-heading: oklch(30% .015 17);
+}
+
+:root[data-theme="dark"] {
+    --docs-logo: url("korzh-docs-white.png");
+    --docs-heading: oklch(90% .008 17);
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="os"] {
+        --docs-logo: url("korzh-docs-white.png");
+        --docs-heading: oklch(90% .008 17);
+    }
 }
 
 body {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+h1, h2, h3, h4 {
+    color: var(--docs-heading);
+    font-weight: 600;
+}
+
+/* Header: the page background with a hairline under it, the logo 40 px high and 16 px from the name */
+.tsd-page-toolbar {
+    background: var(--color-background);
+}
+.tsd-toolbar-contents > .title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #3983bc;
+}
+.tsd-toolbar-contents > .title::before {
+    content: "";
+    width: 145px;
+    height: 40px;
+    background: var(--docs-logo) no-repeat left center / contain;
+}
+#tsd-toolbar-links a {
+    font-size: .875rem;
+    font-weight: 600;
+    color: #3983bc;
+    white-space: nowrap;
+}
+#tsd-toolbar-links a:hover,
+#tsd-toolbar-links a:focus {
+    color: var(--docs-heading);
+}
+
+/* Footer: centred and small, as on the docs start page */
+footer {
+    max-height: none;
+    text-align: center;
+    font-size: .875rem;
+}
+footer > p {
+    margin: 0;
+}
+footer > p + p {
+    margin-top: .25rem;
 }

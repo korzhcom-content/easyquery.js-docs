@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import headerLinks from '../../links.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -50,23 +51,28 @@ export function indexPage({ base, families }) {
 
 // typedoc.json in the work dir. Paths are relative to it and use '/': typedoc reads entry points as
 // globs and rejects Windows separators. The repo's own files are copied in for the same reason.
-export function typedocOptions({ base, versions, names }) {
+export function typedocOptions({ base, versions, names, links = headerLinks }) {
     return {
         entryPoints: names.map(n => `entries/${entryFileName(n)}`),
         tsconfig: 'tsconfig.json',
         out: 'html',
         name: 'EasyQuery.JS API',
         readme: 'index.md',
-        navigationLinks: { 'EasyQuery.JS docs': `${base}/` },
+        // The docs, then the docs site's own header links (links.js).
+        navigationLinks: { 'EasyQuery.JS docs': `${base}/`, ...Object.fromEntries(links.map(l => [l.label, l.link])) },
         customCss: 'typedoc.css',
         favicon: 'favicon.ico',
-        customFooterHtml: `EasyQuery ${versions.EasyQuery}, EasyData ${versions.EasyData}. Generated from the published npm packages.`,
+        customFooterHtml: `<p>EasyQuery ${versions.EasyQuery}, EasyData ${versions.EasyData}. Generated from the published npm packages.</p>` +
+            '<p>Copyright by <a href="https://korzh.com">Korzh.com</a>. All rights reserved.</p>',
+        hideGenerator: true,
         // The documented code is all in node_modules, which typedoc counts as external and hides by default.
         externalPattern: [],
         excludePrivate: true,
         disableSources: true,
     }
 }
+
+export const LOGOS = ['korzh-docs-black.png', 'korzh-docs-white.png'] // as astro.config.mjs
 
 export const typedocFailed = ({ status, output }) => status !== 0 || /\[error\]/.test(output)
 
@@ -126,6 +132,8 @@ export async function main(deps = {}) {
     log(`typedoc: ${(result.output.match(/\[warning\]/g) ?? []).length} warning(s), log: ${logPath}`)
 
     const htmlDir = path.join(work, 'html')
+    // typedoc.css shows the docs site's logos in the toolbar; it is served from html/assets/.
+    for (const logo of LOGOS) fs.copyFileSync(path.join(repoRoot, 'src', 'assets', logo), path.join(htmlDir, 'assets', logo))
     const problems = checkOutput(names, htmlDir)
     if (problems.length) throw new Error(`Generated API reference is incomplete:\n  ${problems.join('\n  ')}`)
 
