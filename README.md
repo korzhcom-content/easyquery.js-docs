@@ -42,7 +42,7 @@ $env:CHECK_LINKS=1; npm run build
 
 ## API reference
 
-The API reference at `/easyquery-js/api/` is **generated at build time** — nothing of it is committed, and there is nothing to edit by hand. `npm run build` first runs `tools/apiref/build-api.mjs`, which installs the npm packages of EasyQuery.JS and EasyData at the versions recorded in `tools/apiref/apiref.json` into a temporary folder, runs typedoc (pinned in `devDependencies`) over one wrapper entry per package, so each module is named after its package, and writes the HTML to `public/api/` (git-ignored), which Astro copies into the site. `tools/apiref/typedoc.css` gives it the docs site's colours. If the install, typedoc or the output check fails, the build fails and Netlify keeps the previous deploy. The API step takes about 20 seconds.
+The API reference at `/easyquery-js/api/` is **generated at build time** — nothing of it is committed, and there is nothing to edit by hand. `npm run build` first runs `tools/apiref/build-api.mjs`, which installs the npm packages of EasyQuery.JS and EasyData at the versions recorded in `tools/apiref/apiref.json` into a temporary folder, runs typedoc (pinned in `devDependencies`) over one wrapper entry per package, so each module is named after its package, and writes the HTML to `public/api/` (git-ignored), which Astro copies into the site. `tools/apiref/typedoc.css` gives it the docs site's colours, fonts, logo, header and footer; the toolbar links end with the site's header links from `links.js`. If the install, typedoc or the output check fails, the build fails and Netlify keeps the previous deploy. The API step takes about 20 seconds.
 
 | Command | Action |
 | :-- | :-- |
