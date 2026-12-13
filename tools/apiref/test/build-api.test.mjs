@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {
     entryFileName, modulePage, entryFile, tsconfig, workPackageJson, indexPage, typedocOptions, typedocFailed, checkOutput, main, LOGOS,
-    canonicalUrl, addCanonical, canonicalPrefix,
+    canonicalUrl, addCanonical, canonicalPrefix, sitemapXml,
 } from '../build-api.mjs'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'apiref-test-'))
@@ -84,14 +84,20 @@ test('addCanonical adds one link per page with a <head>, nested ones included, a
     fs.writeFileSync(path.join(dir, 'has.html'), '<head><link rel="canonical" href="https://x/"></head>')
     fs.writeFileSync(path.join(dir, 'fragment.html'), '<ul></ul>')
     fs.writeFileSync(path.join(dir, 'style.css'), '</head>')
-    assert.equal(addCanonical(dir, 'https://d/b/api/'), 2)
+    assert.deepEqual(addCanonical(dir, 'https://d/b/api/'), ['https://d/b/api/a.b', 'https://d/b/api/sub/'])
     assert.equal(fs.readFileSync(path.join(dir, 'A.B.html'), 'utf8'),
         '<html><head><title>x</title><link rel="canonical" href="https://d/b/api/a.b">\n</head><body></body></html>')
     assert.match(fs.readFileSync(path.join(dir, 'sub', 'index.html'), 'utf8'), /href="https:\/\/d\/b\/api\/sub\/"/)
     assert.equal(fs.readFileSync(path.join(dir, 'has.html'), 'utf8'), '<head><link rel="canonical" href="https://x/"></head>')
     assert.equal(fs.readFileSync(path.join(dir, 'fragment.html'), 'utf8'), '<ul></ul>')
     assert.equal(fs.readFileSync(path.join(dir, 'style.css'), 'utf8'), '</head>')
-    assert.equal(addCanonical(dir, 'https://d/b/api/'), 0)
+    assert.deepEqual(addCanonical(dir, 'https://d/b/api/'), [])
+})
+
+test('sitemap lists the URLs, escaped', () => {
+    assert.equal(sitemapXml(['https://d/a', 'https://d/b?x&y']),
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        '<url><loc>https://d/a</loc></url>\n<url><loc>https://d/b?x&amp;y</loc></url>\n</urlset>\n')
 })
 
 test('canonical prefix needs apiref.json "site" as a bare https origin', () => {
@@ -133,11 +139,12 @@ test('main installs the pinned packages, builds public/api and replaces what was
         runTypedoc: fakeTypedoc(names) })
     assert.equal(code, 0)
     assert.equal(installed.dependencies['@easydata/core'], '1.7.0')
-    assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api')).sort(), ['assets', 'index.html', 'modules'])
+    assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api')).sort(), ['assets', 'index.html', 'modules', 'sitemap.xml'])
     assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api', 'assets')).sort(), [...LOGOS].sort())
     assert.ok(fs.existsSync(path.join(repo, 'typedoc.log')))
     assert.equal(fs.readFileSync(path.join(repo, 'public', 'api', 'index.html'), 'utf8'),
         '<head><link rel="canonical" href="https://docs.korzh.com/easyquery-js/api/">\n</head>')
+    assert.match(fs.readFileSync(path.join(repo, 'public', 'api', 'sitemap.xml'), 'utf8'), /<loc>https:\/\/docs\.korzh\.com\/easyquery-js\/api\/<\/loc>/)
 })
 
 test('main fails and leaves public/api alone when a package has no module page', async () => {
