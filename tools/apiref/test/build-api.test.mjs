@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {
     entryFileName, modulePage, entryFile, tsconfig, workPackageJson, indexPage, typedocOptions, typedocFailed, checkOutput, main, LOGOS,
+    canonicalUrl, addCanonical, canonicalPrefix,
 } from '../build-api.mjs'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'apiref-test-'))
@@ -67,10 +68,42 @@ test('output check: every package needs its module page', () => {
     assert.deepEqual(checkOutput(['@easyquery/core', '@easydata/ui'], html), ['@easydata/ui: no modules/_easydata_ui.html'])
 })
 
+test('canonical URL: lower case, no .html, an index page is its folder', () => {
+    const p = 'https://docs.korzh.com/b/api/'
+    assert.equal(canonicalUrl(p, 'Korzh.EasyQuery.Query.html'), 'https://docs.korzh.com/b/api/korzh.easyquery.query')
+    assert.equal(canonicalUrl(p, path.join('interfaces', '_easyquery_ui.EqViewSlots.html')), 'https://docs.korzh.com/b/api/interfaces/_easyquery_ui.eqviewslots')
+    assert.equal(canonicalUrl(p, 'index.html'), 'https://docs.korzh.com/b/api/')
+    assert.equal(canonicalUrl(p, path.join('namespaces', 'index.html')), 'https://docs.korzh.com/b/api/namespaces/')
+})
+
+test('addCanonical adds one link per page with a <head>, nested ones included, and leaves the rest', () => {
+    const dir = tmp()
+    fs.mkdirSync(path.join(dir, 'sub'))
+    fs.writeFileSync(path.join(dir, 'A.B.html'), '<html><head><title>x</title></head><body></body></html>')
+    fs.writeFileSync(path.join(dir, 'sub', 'index.html'), '<head></head>')
+    fs.writeFileSync(path.join(dir, 'has.html'), '<head><link rel="canonical" href="https://x/"></head>')
+    fs.writeFileSync(path.join(dir, 'fragment.html'), '<ul></ul>')
+    fs.writeFileSync(path.join(dir, 'style.css'), '</head>')
+    assert.equal(addCanonical(dir, 'https://d/b/api/'), 2)
+    assert.equal(fs.readFileSync(path.join(dir, 'A.B.html'), 'utf8'),
+        '<html><head><title>x</title><link rel="canonical" href="https://d/b/api/a.b">\n</head><body></body></html>')
+    assert.match(fs.readFileSync(path.join(dir, 'sub', 'index.html'), 'utf8'), /href="https:\/\/d\/b\/api\/sub\/"/)
+    assert.equal(fs.readFileSync(path.join(dir, 'has.html'), 'utf8'), '<head><link rel="canonical" href="https://x/"></head>')
+    assert.equal(fs.readFileSync(path.join(dir, 'fragment.html'), 'utf8'), '<ul></ul>')
+    assert.equal(fs.readFileSync(path.join(dir, 'style.css'), 'utf8'), '</head>')
+    assert.equal(addCanonical(dir, 'https://d/b/api/'), 0)
+})
+
+test('canonical prefix needs apiref.json "site" as a bare https origin', () => {
+    assert.equal(canonicalPrefix({ site: 'https://docs.korzh.com', base: '/b' }), 'https://docs.korzh.com/b/api/')
+    for (const site of [undefined, 'https://docs.korzh.com/', 'http://docs.korzh.com'])
+        assert.throws(() => canonicalPrefix({ site, base: '/b' }), /"site" must be the docs origin/)
+})
+
 function fixtureRepo() {
     const repo = tmp()
     fs.mkdirSync(path.join(repo, 'tools', 'apiref'), { recursive: true })
-    fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'apiref.json'), JSON.stringify({ base: '/easyquery-js', families }))
+    fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'apiref.json'), JSON.stringify({ site: 'https://docs.korzh.com', base: '/easyquery-js', families }))
     fs.writeFileSync(path.join(repo, 'tools', 'apiref', 'typedoc.css'), '')
     fs.mkdirSync(path.join(repo, 'public', 'api'), { recursive: true })
     fs.writeFileSync(path.join(repo, 'public', 'favicon.ico'), '')
@@ -89,7 +122,7 @@ const fakeTypedoc = (pages, output = '[info] html generated at ./html') => optio
     fs.mkdirSync(path.join(work, 'html', 'modules'), { recursive: true })
     fs.mkdirSync(path.join(work, 'html', 'assets'), { recursive: true })
     for (const n of pages) fs.writeFileSync(path.join(work, 'html', modulePage(n)), '')
-    fs.writeFileSync(path.join(work, 'html', 'index.html'), '')
+    fs.writeFileSync(path.join(work, 'html', 'index.html'), '<head></head>')
     return { status: 0, output }
 }
 
@@ -103,6 +136,8 @@ test('main installs the pinned packages, builds public/api and replaces what was
     assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api')).sort(), ['assets', 'index.html', 'modules'])
     assert.deepEqual(fs.readdirSync(path.join(repo, 'public', 'api', 'assets')).sort(), [...LOGOS].sort())
     assert.ok(fs.existsSync(path.join(repo, 'typedoc.log')))
+    assert.equal(fs.readFileSync(path.join(repo, 'public', 'api', 'index.html'), 'utf8'),
+        '<head><link rel="canonical" href="https://docs.korzh.com/easyquery-js/api/">\n</head>')
 })
 
 test('main fails and leaves public/api alone when a package has no module page', async () => {
