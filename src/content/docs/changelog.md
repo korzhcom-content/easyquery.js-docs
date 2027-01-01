@@ -10,6 +10,38 @@ sidebar:
 
 <div id="changelog-start"></div>
 
+<div id="eq-js/7.5.2" data-released="2027-01-01"></div>
+
+## Version 7.5.2
+
+<div class="aist-article-updated"><span>2027-01-01</span></div>
+
+- __[New]__: Browser bundles on npm: @easyquery/bundle-community, @easyquery/bundle-enterprise, @easyquery/bundle-locales and @easyquery/bundle-odata. They hold the same files as cdn.korzh.com and work with LibMan, jsDelivr and unpkg    
+
+- __[New]__: setAppInfo method in EqContext class: sets the application type, platform and name at once    
+
+- __[Upd]__: setAppName and useBackend methods in EqContext class are deprecated, use setAppInfo instead    
+
+- __[Upd]__: Clearer texts in the license dialog, with separate hints for new users and existing customers and instructions for ASP.NET 4    
+
+- __[Upd]__: EasyData packages updated to 1.7.2    
+
+- __[Fix]__: Conditions with a value list sometimes showed a text field instead of the list, until the page was reloaded    
+
+- __[Fix]__: Popup menu jumped sideways while its items were filtered with the search box    
+
+- __[Fix]__: The browser's autofill list covered the popup menu items under the search box    
+
+- __[Fix]__: Server error messages were lost when EasyQuery.JS was loaded from the CDN scripts    
+
+- __[Fix]__: A date typed into the date picker (showDateTimeInput option) was always rejected if maxDate was not set    
+
+- __[Fix]__: A typed date with a time was rejected on the maxDate day itself    
+
+- __[Fix]__: minDate and maxDate given as "yyyy-MM-dd" strings moved one day earlier in time zones west of UTC    
+
+- __[Fix]__: The version check without a license key reported the default backend type, and the server response replaced the one set by useBackend    
+
 <div id="eq-js/7.5.1" data-released="2026-09-28"></div>
 
 ## Version 7.5.1
